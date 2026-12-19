@@ -1,19 +1,24 @@
-// 網路優先、離線時用快取:讓 App 外殼與歷史紀錄在沒網路時也能開
-const CACHE = 'menuuu-v4';
+// Menuuu SW v6：網路優先（3.5 秒逾時）→ 快取；只快取成功回應
+const CACHE = 'menuuu-v6';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
   self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
-  self.clients.claim();
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;  // 不碰外部 API / 匯率請求
-  e.respondWith(
-    fetch(e.request).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return r; })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
-  );
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE);
+    try {
+      const r = await fetch(e.request, { signal: AbortSignal.timeout(3500) });
+      if (r.ok && r.type === 'basic' && !r.redirected) e.waitUntil(c.put(e.request, r.clone()));
+      return r;
+    } catch {
+      return (await c.match(e.request, { ignoreSearch: true })) || (e.request.mode === 'navigate' ? ((await c.match('./')) || (await c.match('index.html'))) : undefined) || Response.error();
+    }
+  })());
 });

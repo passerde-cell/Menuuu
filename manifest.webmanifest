@@ -1,9 +1,13 @@
 {
   "name": "Menuuu 菜單翻譯",
   "short_name": "Menuuu",
+  "id": "./",
   "start_url": "./",
+  "scope": "./",
+  "lang": "zh-Hant",
+  "description": "旅行菜單翻譯與點餐助手",
   "display": "standalone",
-  "background_color": "#0f766e",
-  "theme_color": "#0f766e",
-  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+  "background_color": "#F5F3EC",
+  "theme_color": "#F5F3EC",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
 }

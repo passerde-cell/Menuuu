@@ -2,12 +2,14 @@
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Menuuu"><meta name="theme-color" content="#1f6f7a">
+<meta name="apple-mobile-web-app-title" content="Menuuu"><meta name="theme-color" content="#F5F3EC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#101612" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
 <title>Menuuu</title>
 <style>
-:root{--bg:#f1f5f6;--cd:#fff;--tx:#0f172a;--sub:#64748b;--pri:#1f6f7a;--dk:#0f2a3d;--ln:#e2e8f0;--red:#dc2626;--rb:#fef2f2;--amb:#b45309;--ab:#fffbeb;--abn:#f59e0b}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1114;--cd:#162027;--tx:#f1f5f9;--sub:#94a3b8;--pri:#38b2c0;--dk:#0a1a26;--ln:#26343d;--rb:#3b1416;--amb:#fbbf24;--ab:#2c1f08;--abn:#b45309}}
+:root{color-scheme:light dark;--bg:#F5F3EC;--cd:#fff;--tx:#1B2620;--sub:#66705F;--pri:#2E5E4B;--onpri:#fff;--pri-soft:#E3EEE7;--dk:#1B2620;--ln:#E4E1D6;--red:#B3261E;--rb:#FCEBEA;--amb:#9A5B00;--ab:#FFF4DC;--abn:#E0A63A;--acc:#C99A2E;--sh:0 1px 2px #1b26200f,0 6px 18px #1b26200a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101612;--cd:#19221C;--tx:#EEF2EA;--sub:#9AA597;--pri:#7CC4A3;--onpri:#0E1A14;--pri-soft:#22362B;--dk:#26352D;--ln:#2A372F;--red:#FF8A80;--rb:#3A1816;--amb:#F2B84B;--ab:#2A2110;--abn:#8A6418;--acc:#E3B85C;--sh:none}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101612;--cd:#19221C;--tx:#EEF2EA;--sub:#9AA597;--pri:#7CC4A3;--onpri:#0E1A14;--pri-soft:#22362B;--dk:#26352D;--ln:#2A372F;--red:#FF8A80;--rb:#3A1816;--amb:#F2B84B;--ab:#2A2110;--abn:#8A6418;--acc:#E3B85C;--sh:none}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans",sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}.hid{display:none!important}.sub,small{color:var(--sub);font-size:.8rem}
@@ -17,6 +19,7 @@ nav{position:fixed;inset:auto 0 0;display:flex;background:var(--cd);border-top:1
 nav button{flex:1;background:0;border:0;padding:8px 0;color:var(--sub);font-size:1.2rem;cursor:pointer}nav button small{display:block}nav .on{color:var(--pri);font-weight:700}
 .scan{display:flex;gap:14px;align-items:center;background:var(--dk);color:#fff;border-radius:18px;padding:20px;margin:14px 0 10px;cursor:pointer;border:0;width:100%;text-align:left}
 .scan small{display:block;color:#9fb6c3;margin-top:2px}.cam{background:#fff;border-radius:50%;width:54px;height:54px;flex:none;display:grid;place-items:center;font-size:1.5rem}
+.scan.gem{background:var(--pri);margin:14px 0 8px}.scan.gem small{color:rgba(255,255,255,.82)}.scan.imp{margin:8px 0 12px}.step-num{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.04em;opacity:.78;text-transform:uppercase;margin-bottom:2px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .btn{display:block;text-align:center;padding:12px 10px;border-radius:12px;border:1px solid var(--ln);background:var(--cd);cursor:pointer;font-weight:600;font-size:.92rem}
@@ -82,6 +85,31 @@ details.sec[open] summary{margin-bottom:10px}
 #busy{position:fixed;inset:0;z-index:50;background:#000a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 #busy i{width:36px;height:36px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111d;color:#fff;padding:8px 14px;border-radius:99px;z-index:60;font-size:.85rem;max-width:90%;text-align:center}
+
+body{font-family:-apple-system,"SF Pro Text","PingFang TC","Hiragino Sans","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;touch-action:manipulation}
+.brand{font:700 1.5rem ui-serif,"New York",Georgia,serif;color:var(--pri)}
+input,select,textarea{font-size:16px}
+.it,.card,.hr,details.sec{box-shadow:var(--sh);border-radius:18px}
+.btn.pri,.scan.gem,.bar.pri,.bar.pri button,.sp,.pl,.orow.on .ock{color:var(--onpri)}
+.ch.opt,.orow.on{background:var(--pri-soft)}
+.scan{border-radius:22px}.cam{background:var(--pri-soft);color:var(--pri);font:700 1.5rem ui-serif,Georgia,serif}
+.scan.gem .cam{background:#ffffff2e;color:var(--onpri)}.scan.gem small,.scan.gem .step-num{color:var(--onpri);opacity:.85}
+.scan.imp{background:var(--cd);color:var(--tx);border:1.5px solid var(--pri);box-shadow:var(--sh)}.scan.imp small{color:var(--sub)}
+nav button{position:relative;font-size:.8rem;padding:12px 0}nav button.on::before{content:"";position:absolute;top:0;left:50%;width:24px;margin-left:-12px;height:3px;border-radius:0 0 3px 3px;background:var(--pri)}
+.btn{min-height:44px}.pl{width:40px;height:40px}.qty button{width:44px;height:44px}
+.dl{min-width:48px;min-height:48px;background:0;border:0;color:var(--sub);font-size:.8rem}
+#toast{bottom:calc(150px + env(safe-area-inset-bottom));padding:12px 16px}#toast u{margin-left:12px;padding:10px 6px;font-weight:700;text-decoration:none;color:var(--acc)}
+.resume{display:flex;justify-content:space-between;align-items:center;gap:10px;border-left:4px solid var(--pri)}
+.wtool{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.wtool .btn{flex:1;min-width:84px}
+#wait.paper{--bg:#fff;--cd:#fff;--tx:#000;--sub:#333;--ln:#999;--pri:#0A3D91;--amb:#000;--ab:#FFF1B8;--abn:#000;--red:#000}
+#wait.ink{--bg:#000;--cd:#000;--tx:#fff;--sub:#ccc;--ln:#666;--pri:#9FD3FF;--amb:#FFD54A;--ab:#2a2200;--abn:#FFD54A}
+#wait{color:var(--tx)}#wait .bar.pri{background:var(--cd);color:var(--tx);border-bottom:1px solid var(--ln)}#wait .bar.pri button{color:var(--tx)}
+#wait .btn{border-color:var(--ln)}#wait .btn.dk{background:var(--tx);color:var(--bg)}#wait .bb{background:var(--cd)}
+#wait .wl .wname{font-size:2rem;line-height:1.15}#wait .wl{border-color:var(--ln)}
+#wait .wopt{border-left:4px solid var(--pri);padding-left:10px;font-size:1.25rem}
+#wait .wnote{background:var(--ab);padding:4px 10px;border-radius:8px;font-size:1.1rem;color:var(--amb)}
+#wait .wcard{border:3px solid var(--abn)}#wait .wcard b{font-size:1.5rem}
+#wait:not(.edit) .qty button{display:none}#wait .qty{font-size:2rem}#wait.nt .wl small{display:none}#wait .wl small{font-size:.95rem;color:var(--sub)}
 </style></head><body>
 <section id="t-scan" class="tab on"></section><section id="t-hist" class="tab"></section><section id="t-set" class="tab"></section>
 <nav id="nav"></nav><div id="menu" class="scr hid"></div><div id="det" class="scr hid"></div><div id="wait" class="scr hid"></div><div id="opt" class="scr hid"></div><div id="imp" class="scr hid"></div>
@@ -89,7 +117,8 @@ details.sec[open] summary{margin-bottom:10px}
 <script>
 'use strict';
 const $=s=>$d.querySelector(s),$d=document,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('Storage full')}};
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},sv=(k,v)=>{const w=()=>localStorage.setItem(k,JSON.stringify(v));try{w()}catch{try{for(const x of Object.keys(IMG))delete IMG[x];localStorage.removeItem('ml_img');w()}catch{try{if(k==='ml_history'&&v.length>1){v.splice(Math.max(1,v.length-5));w()}else throw 0}catch{toast(W('儲存空間已滿，請先刪除舊紀錄','Storage full — delete old menus','保存容量が不足しています'))}}}};
+const W=(z,e,j)=>S.ui==='zh'?z:S.ui==='ja'?j:e;
 const show=s=>$(s).classList.remove('hid'),hide=s=>$(s).classList.add('hid');
 let tt;function toast(m){const e=$('#toast');e.textContent=m;show('#toast');clearTimeout(tt);tt=setTimeout(()=>hide('#toast'),2400)}
 
@@ -122,7 +151,7 @@ en:{home:'Import',hist:'History',set:'Settings',
   jsonBad:'Invalid JSON format. Please copy the complete JSON block from Gemini Gem.',
   optsLbl:'Options',reqBadge:'Required',optBadge:'Optional',maxSel:'Up to {n}',pickNeed:'Please select: {g}',maxToast:'Select up to {n} items',
   dishNoteLbl:'Special request for this dish (optional)',customNotePh:'Custom note for waiter (optional)…',
-  adjAvoid:'Adjust dietary card for this order ({n} active)'},
+  adjAvoid:'Adjust dietary card for this order ({n} active)',openGem:'Open Gemini',openGemSub:'Snap menu in Gemini → copy JSON',gemUrl:'Gemini jump link',gemUrlHint:'Default googlegemini:// opens Gemini App. To jump to a specific Gem on iOS, create a Shortcut opening your Gem URL and enter: shortcuts://run-shortcut?name=ShortcutName'},
 zh:{home:'匯入',hist:'歷史',set:'設定',
   pasteBtn:'貼上 Gem 結果（匯入菜單）',pasteSub:'在 Gemini App 拍菜單 → 複製 JSON → 點這裡',
   apiSec:'API 直接掃描（需填 Key 或代理，選用）',scan:'拍照',photo:'照片',pdf:'PDF',
@@ -150,7 +179,7 @@ zh:{home:'匯入',hist:'歷史',set:'設定',
   jsonBad:'無法解析 JSON，請確認已完整複製 Gemini Gem 輸出的程式碼區塊。',
   optsLbl:'選項',reqBadge:'必選',optBadge:'選填',maxSel:'最多 {n} 項',pickNeed:'請先選擇：{g}',maxToast:'此項最多選 {n} 個',
   dishNoteLbl:'單品快捷備註（點選即可掛到這道菜上）',customNotePh:'額外手動輸入備註（選填，建議英文或當地文）…',
-  adjAvoid:'調整這筆點餐的整單忌口卡（目前開啟 {n} 項）'},
+  adjAvoid:'調整這筆點餐的整單忌口卡（目前開啟 {n} 項）',openGem:'打開 Gemini 拍菜單',openGemSub:'在 Gemini App 拍菜單 → 複製 JSON',gemUrl:'一鍵跳轉 Gemini 連結',gemUrlHint:'預設 googlegemini:// 直接開 Gemini App。若要直達 Menuuu Gem，請用 iPhone「捷徑」開啟 gemini.google.com/gem/代碼，再填：shortcuts://run-shortcut?name=你的捷徑名稱（或直接填 https:// 網址）。'},
 ja:{home:'取込',hist:'履歴',set:'設定',
   pasteBtn:'Gemの結果を貼り付け',pasteSub:'GeminiアプリでコピーしたJSONを取り込む',
   apiSec:'API直接スキャン（任意）',scan:'カメラ',photo:'写真',pdf:'PDF',
@@ -178,7 +207,7 @@ ja:{home:'取込',hist:'履歴',set:'設定',
   jsonBad:'JSONを読み取れませんでした。Gemの出力全体をコピーしてください。',
   optsLbl:'オプション',reqBadge:'必須',optBadge:'任意',maxSel:'最大{n}個',pickNeed:'必須項目を選択してください：{g}',maxToast:'最大{n}個まで選択できます',
   dishNoteLbl:'この料理へのリクエスト（任意）',customNotePh:'自由メモ（任意）…',
-  adjAvoid:'苦手カードを調整（{n}件オン）'}
+  adjAvoid:'苦手カードを調整（{n}件オン）',openGem:'Geminiを開いて撮影',openGemSub:'Geminiアプリで撮影 → JSONをコピー',gemUrl:'Gemini起動リンク',gemUrlHint:'既定は googlegemini:// でアプリ起動。特定GemへはiOSショートカット経由で shortcuts://run-shortcut?name=名前 を設定できます。'}
 };
 
 const AK='gluten,crustaceans,eggs,fish,peanuts,soy,milk,treeNuts,celery,mustard,sesame,sulphites,lupin,molluscs'.split(',');
@@ -237,9 +266,11 @@ let S=Object.assign({
   cur:o.currency||RC[(L.split('-')[1]||'').toUpperCase()]||'HKD',
   alg:o.allergens||[],
   avoid:['scallion','cilantro','garlic'],
+  gemUrl:'googlegemini://',
   key:o.apiKey||'',model:'gemini-3.8-flash',proxy:''
 },ld('ml_s',{}));
 if(!Array.isArray(S.avoid))S.avoid=['scallion','cilantro','garlic'];
+if(typeof S.gemUrl!=='string'||!S.gemUrl.trim())S.gemUrl='googlegemini://';
 
 const t=k=>(T[S.ui]||T.en)[k]??T.en[k]??k;
 const aname=k=>(AL[S.ui]||AL.en).split(',')[AK.indexOf(k)];
@@ -247,7 +278,16 @@ const avname=k=>(AVL[S.ui]||AVL.en).split(',')[AVK.indexOf(k)];
 const avNoLbl=k=>(AV_NO_LBL[S.ui]||AV_NO_LBL.en).split(',')[AVK.indexOf(k)];
 const tl=()=>(TG.find(x=>x[0]===S.tgt)||[0,S.tgt])[1];
 let H=ld('ml_history',[]),M=null,MID=0,rate=null,cat='',q='',TAB='scan',impMode='new',OPT=null;
-const C={mid:0,cur:'',phrase:'',lines:[],avoid:new Set()};
+const C={mid:0,cur:'',phrase:'',lines:[],avoid:new Set()},CARTS=ld('ml_cart',{});let UNDO=null,wedit=false;
+const packCart=c=>({cur:c.cur,phrase:c.phrase,avoid:[...c.avoid],lines:c.lines.map(l=>({k:l.k,n:l.n,qty:l.qty,opts:l.opts,notes:l.notes,customNote:l.customNote,unitPrice:l.unitPrice}))});
+function saveCart(){if(C.mid){if(C.lines.length)CARTS[C.mid]=packCart(C);else delete CARTS[C.mid]}sv('ml_cart',CARTS)}
+function toastUndo(m){const e=$('#toast');e.innerHTML=esc(m)+'<u data-a="undo">'+W('復原','Undo','元に戻す')+'</u>';show('#toast');clearTimeout(tt);tt=setTimeout(()=>{hide('#toast');UNDO=null},5000)}
+function applyTheme(){const r=$d.documentElement;if(S.theme&&S.theme!=='auto')r.dataset.theme=S.theme;else delete r.dataset.theme}
+function resumeCard(){const id=Object.keys(CARTS).find(k=>CARTS[k].lines?.length&&H.some(h=>String(h.id)===k));if(!id)return '';const h=H.find(h=>String(h.id)===id),n=CARTS[id].lines.reduce((s,l)=>s+l.qty,0);
+  return `<div class="card resume"><div data-a="resume" data-id="${id}" style="cursor:pointer"><small>${W('進行中的點餐','Order in progress','注文途中')}</small><br><b>${esc(h.menu.restaurantName||h.menu.cuisine||'—')}</b> · ${n} ${W('項','items','点')}</div><button class="btn sm" data-a="dropcart" data-id="${id}">${W('捨棄','Discard','破棄')}</button></div>`}
+function copyOrder(){ensureCart();const L=C.lines.map(x=>{const o=(x.opts||[]).map(o=>o.originalName).join(', '),n=[...(x.notes||[]).map(n=>n.original),x.customNote].filter(Boolean).join(' · ');return `${x.qty}× ${x.i.originalName}${o?' → '+o:''}${n?' ※ '+n:''}`});
+  const av=[...C.avoid].map(avoidLocalPhrase).join(' · '),txt=[C.phrase||'I would like to order:',av&&((AV_HEAD[lang2()]||AV_HEAD.en)+' '+av),...L].filter(Boolean).join('\n'),ok=()=>toast(W('已複製','Copied','コピーしました'));
+  (navigator.clipboard?.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(ok,()=>{const ta=$d.createElement('textarea');ta.value=txt;$d.body.append(ta);ta.select();try{$d.execCommand('copy');ok()}catch{}ta.remove()})}
 
 /* ---------- 寬容 JSON 清洗器 ---------- */
 const ALG_ALIAS={
@@ -369,7 +409,7 @@ function normalizeMenu(rawObj,customName){
     restaurantName:rName,cuisine:String(m.cuisine||'').trim(),
     sourceLanguage:String(m.sourceLanguage||'en').trim().toLowerCase().slice(0,5),
     currency:normCur(m.currency)||S.cur||'USD',orderPhrase:String(m.orderPhrase||'').trim(),
-    taxNote:String(m.taxNote||'').trim(),quickNotes:normQuickNotes(m.quickNotes),items
+    taxNote:String(m.taxNote||'').trim(),quickNotes:normQuickNotes(m.quickNotes),items,_cx:Boolean(normCur(m.currency))
   };
 }
 function parseMenuJson(raw,customName){
@@ -388,14 +428,20 @@ function parseMenuJson(raw,customName){
 }
 
 /* ---------- 忌口偵測與當地語言短語 ---------- */
+const AV_NEG=/(?:不|免|無|无|沒有|没有)\s*$|\b(?:no|not|without|sans|ohne|bez|brak|senza|sin)\s+$/;
+Object.entries({garlic:['ail','aglio','ajo','alho','tỏi','กระเทียม','чеснок','sarımsak','bawang putih'],onion:['oignon','cipolla','cebolla','cebola','hành tây','หอมใหญ่','soğan','bawang bombay'],scallion:['ciboule','cipollotto','cebollín','cebolinha','hành lá','ต้นหอม','bawang daun'],cilantro:['coriandre','coriandolo','coentro','ngò','ผักชี','кинза'],spicy:['épicé','piccante','picante','cay','เผ็ด','острый']}).forEach(([k,v])=>AV_KW[k].push(...v));
 function avoidHit(i){
   if(!S.avoid.length)return [];
-  const hay=[i.originalName,i.translatedName,i.description,...(i.mainIngredients||[])].join(' ').toLowerCase();
+  const hay=[i.originalName,i.translatedName,i.description,...(i.mainIngredients||[]),...(i.optionGroups||[]).flatMap(g=>g.options.map(o=>o.originalName+' '+o.translatedName))].join(' \n ').toLowerCase();
   return S.avoid.filter(k=>{
     let h=hay;
     if(k==='scallion')h=h.replace(/洋[蔥葱]/g,'');
-    else if(k==='onion')h=h.replace(/(?:green|spring)\s+onions?/g,'');
-    return (AV_KW[k]||[]).some(w=>h.includes(w));
+    if(k==='onion')h=h.replace(/(?:green|spring)\s+onions?|frühlingszwiebeln?|újhagyma|jarní cibulk\w*/g,' ');
+    if(k==='spicy')h=h.replace(/辛口/g,'').replace(/ostryg\w*/g,'');
+    return (AV_KW[k]||[]).some(w=>{w=w.toLowerCase().trim();
+      if(/[^\u0000-\u024f]/.test(w)){let p=h.indexOf(w);while(p!==-1){if(!AV_NEG.test(h.slice(Math.max(0,p-6),p)))return true;p=h.indexOf(w,p+1)}return false}
+      const re=new RegExp('(^|[^\\p{L}])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')'+(w.length<=3?'(?![\\p{L}])':''),'gu');let m;
+      while((m=re.exec(h))){const p=m.index+m[1].length;if(!AV_NEG.test(h.slice(Math.max(0,p-10),p)))return true}return false});
   });
 }
 function lang2(){return (M?.sourceLanguage||'en').slice(0,2).toLowerCase()}
@@ -427,7 +473,7 @@ const PROMPT=l=>`You are a menu-reading assistant for travelers. The attached im
 - emoji: 1 emoji. imageQuery: generic English dish name for Wikipedia. allergens: allowed enum values only.`;
 async function gem(imgs){
   const body=JSON.stringify({contents:[{parts:[...imgs.map(d=>({inline_data:{mime_type:'image/jpeg',data:d}})),{text:PROMPT(S.tgt)}]}],generationConfig:{temperature:.2,responseMimeType:'application/json',responseSchema:SCH}});
-  const m=encodeURIComponent(S.model),r=await fetch(S.proxy?S.proxy+(S.proxy.includes('?')?'&':'?')+'model='+m:`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:S.proxy?{'Content-Type':'application/json'}:{'Content-Type':'application/json','x-goog-api-key':S.key},body});
+  const m=encodeURIComponent(S.model),r=await fetch(S.proxy?S.proxy+(S.proxy.includes('?')?'&':'?')+'model='+m:`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:S.proxy?{'Content-Type':'application/json'}:{'Content-Type':'application/json','x-goog-api-key':S.key},body,signal:AbortSignal.timeout(9e4)});
   if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,300));
   const j=await r.json(),x=(j.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
   if(!x)throw new Error('empty response');
@@ -448,6 +494,13 @@ async function run(files,isPdf){
     H.unshift({id,thumb:th,menu:m});H=H.slice(0,30);sv('ml_history',H);openMenu(m,id);home()}
   catch(e){const el=$('#err');if(el){el.textContent=t('fail')+e.message;show('#err')}else toast(t('fail')+e.message)}
   finally{hide('#busy')}}
+
+/* ---------- 一鍵跳轉 Gemini（沿用 NutriLog 模式） ---------- */
+function openGemini(){
+  const u=(S.gemUrl||'googlegemini://').trim();
+  if(/^https?:\/\//i.test(u))window.open(u,'_blank','noopener');
+  else location.href=u;
+}
 
 /* ---------- 匯入 / 追加 JSON ---------- */
 function openImp(mode='new'){
@@ -473,8 +526,10 @@ function applyImport(raw){
   try{
     const m=parseMenuJson(raw,customName);
     if(impMode==='append'&&M){
-      const existing=new Set(M.items.map(x=>x.originalName.trim().toLowerCase()));
-      const fresh=m.items.filter(x=>!existing.has(x.originalName.trim().toLowerCase()));
+      if(m._cx&&m.currency!==M.currency&&!confirm(W(`新批次幣別是 ${m.currency}，目前菜單是 ${M.currency}。仍要追加嗎？（價格不會換算）`,`New pages use ${m.currency}, this menu uses ${M.currency}. Append anyway? (no conversion)`,`新しいページの通貨は ${m.currency}、現在は ${M.currency} です。追加しますか？（換算なし）`)))return;
+      const nm=x=>x.originalName.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]+/g,'');
+      const fresh=m.items.filter(x=>{const d=M.items.find(y=>nm(y)===nm(x)&&(y.priceOriginal==null||x.priceOriginal==null||Math.abs(y.priceOriginal-x.priceOriginal)<.005));
+        if(!d)return true;if(d.priceOriginal==null&&x.priceOriginal!=null)d.priceOriginal=x.priceOriginal;return false});
       if(!M.restaurantName&&m.restaurantName)M.restaurantName=m.restaurantName;
       if(!M.cuisine&&m.cuisine)M.cuisine=m.cuisine;
       if(!M.orderPhrase&&m.orderPhrase)M.orderPhrase=m.orderPhrase;
@@ -517,7 +572,7 @@ function optDelta(){
 }
 function renderOpt(){
   const i=M.items[OPT.n],groups=i.optionGroups||[];
-  const base=i.priceOriginal,tot=base!=null?base+optDelta():(optDelta()>0?optDelta():null);
+  const base=i.priceOriginal,tot=base!=null?base+optDelta():(optDelta()>0?optDelta():null),pre=base==null&&tot!=null?'+':'';
   const priceStr=tot!=null?(conv()?`${mon(tot*rate,S.cur)} (${mon(tot,M.currency)})`:mon(tot,M.currency)):'';
   const gHtml=groups.map((g,gi)=>{
     const mul=g.maxSelect>1;
@@ -531,7 +586,7 @@ function renderOpt(){
   const nHtml=`<div class="ogrp"><div class="oghd"><b>${t('dishNoteLbl')}</b></div><div class="npills">${OPT.qlist.map((q,qi)=>`<button type="button" class="npill ${OPT.notes.has(qi)?'on':''}" data-a="onote" data-q="${qi}">${esc(q.translated)}</button>`).join('')}</div><input id="opt-cust" type="text" placeholder="${esc(t('customNotePh'))}" value="${esc(OPT.custom)}"></div>`;
   $('#opt').innerHTML=`<div class="bar"><button data-a="copt">✕</button><div class="tt"><b>${esc(i.translatedName)}</b><small>${esc(i.originalName)}</small></div><span></span></div>
 <div class="pd" style="padding-bottom:110px">${gHtml}${nHtml}</div>
-<div class="bb"><button class="btn pri" data-a="optok">＋ ${t('add')}${priceStr?' · '+esc(priceStr):''}</button></div>`;
+<div class="bb"><button class="btn pri" data-a="optok">＋ ${t('add')}${priceStr?' · '+pre+esc(priceStr):''}</button></div>`;
 }
 function toggleOptPick(gi,oi){
   const g=(M.items[OPT.n].optionGroups||[])[gi];if(!g)return;
@@ -563,29 +618,36 @@ function submitOpt(){
 /* ---------- 事件監聽 ---------- */
 $d.addEventListener('change',e=>{const i=e.target,id=i.id;
   if(id==='f1'||id==='f2'||id==='f3'){const f=[...i.files];i.value='';if(f.length)run(f,id==='f3')}
-  else if(id==='sui'){S.ui=i.value;sv('ml_s',S);all()}else if(id==='stg')S.tgt=i.value;else if(id==='scur'){S.cur=i.value;warmRates()}
+  else if(id==='sui'){S.ui=i.value;sv('ml_s',S);all()}else if(id==='stg')S.tgt=i.value;else if(id==='sth'){S.theme=i.value;applyTheme()}else if(id==='scur'){S.cur=i.value;warmRates()}
   else if(i.dataset.alg)S.alg=i.checked?[...new Set([...S.alg,i.dataset.alg])]:S.alg.filter(a=>a!==i.dataset.alg);
   else if(i.dataset.av)S.avoid=i.checked?[...new Set([...S.avoid,i.dataset.av])]:S.avoid.filter(a=>a!==i.dataset.av);
   else if(i.dataset.wav){ensureCart();if(i.checked)C.avoid.add(i.dataset.wav);else C.avoid.delete(i.dataset.wav);wait(true);return}
   else return;sv('ml_s',S)});
+let qt;$d.addEventListener('compositionend',e=>{if(e.target.id==='q'){q=e.target.value;mlist()}});
 $d.addEventListener('input',e=>{const i=e.target;
-  if(i.id==='skey')S.key=i.value.trim();else if(i.id==='smod')S.model=i.value.trim()||'gemini-3.8-flash';else if(i.id==='sprx')S.proxy=i.value.trim();
-  else if(i.id==='q'){q=i.value;return mlist()}
+  if(i.id==='sgem')S.gemUrl=i.value.trim();
+  else if(i.id==='skey')S.key=i.value.trim();else if(i.id==='smod')S.model=i.value.trim()||'gemini-3.8-flash';else if(i.id==='sprx')S.proxy=i.value.trim();
+  else if(i.id==='q'){q=i.value;if(e.isComposing)return;clearTimeout(qt);qt=setTimeout(mlist,120);return}
   else if(i.id==='opt-cust'&&OPT){OPT.custom=i.value;return}
   else return;sv('ml_s',S)});
 
 /* ---------- 匯率 / 圖片 ---------- */
 async function fetchRates(){
   let c=ld('ml_rates',null);
-  if(!c||Date.now()-c.t>864e5){try{const j=await(await fetch('https://open.er-api.com/v6/latest/USD')).json();if(j.rates){c={t:Date.now(),rates:j.rates};sv('ml_rates',c)}}catch{}}
+  if(!c||Date.now()-c.t>864e5){try{const j=await(await fetch('https://open.er-api.com/v6/latest/USD',{signal:AbortSignal.timeout(4000)})).json();if(j.rates){c={t:Date.now(),rates:j.rates};sv('ml_rates',c)}}catch{}}
   return c;
 }
 function warmRates(){fetchRates().catch(()=>{})}
 async function getRate(a,b){if(!a||!b)return null;if(a===b)return 1;const c=await fetchRates(),f=c?.rates?.[a],g=c?.rates?.[b];return f&&g?g/f:null}
-const IMG=ld('ml_img',{});
-async function dishImg(k){if(!k)return null;if(k in IMG)return IMG[k]||null;
-  try{const j=await(await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(k)+'&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*')).json();IMG[k]=Object.values(j.query?.pages||{})[0]?.thumbnail?.source||''}catch{return null}
-  sv('ml_img',IMG);return IMG[k]||null}
+const IMG=ld('ml_img',{}),IQ=new Map(),imgWait=[];let imgBusy=0;
+const okImg=u=>{try{const x=new URL(u);return x.protocol==='https:'&&/(^|\.)wikimedia\.org$/.test(x.hostname)&&!/["'()\\\s]/.test(u)}catch{return false}};
+const imgSet=(k,u)=>{delete IMG[k];IMG[k]=u;const ks=Object.keys(IMG);while(ks.length>300)delete IMG[ks.shift()];sv('ml_img',IMG)};
+function pump(){while(imgBusy<3&&imgWait.length){imgBusy++;imgWait.shift()().finally(()=>{imgBusy--;pump()})}}
+function dishImg(k){if(!k)return Promise.resolve(null);
+  if(k in IMG){const u=IMG[k];delete IMG[k];IMG[k]=u;return Promise.resolve(okImg(u)?u:null)}
+  if(IQ.has(k))return IQ.get(k);
+  const p=new Promise(res=>imgWait.push(async()=>{try{const j=await(await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(k)+'&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*',{signal:AbortSignal.timeout(6000)})).json();const u=Object.values(j.query?.pages||{})[0]?.thumbnail?.source||'';imgSet(k,okImg(u)?u:'');res(okImg(u)?u:null)}catch{res(null)}}));
+  IQ.set(k,p);p.finally(()=>IQ.delete(k));pump();return p}
 const hyd=sel=>$d.querySelectorAll(sel+' .ph[data-q]').forEach(el=>dishImg(el.dataset.q).then(u=>{if(u){el.style.backgroundImage=`url("${u}")`;el.firstChild.nodeValue=''}}));
 
 /* ---------- 菜單與點餐 ---------- */
@@ -601,11 +663,11 @@ const chips=i=>{
     +(av.length?`<span class="ch amb">⚠ ${esc(av.map(avname).join('、'))}</span>`:'')
     +a.slice(0,2).map(k=>chip(k,m.includes(k))).join('')+(a.length>2?`<small>+${a.length-2}</small>`:'');
 };
-const card=(i,n)=>`<div class="it" data-a="open" data-i="${n}"><div class="tx"><b>${esc(i.translatedName)}</b><div class="sub">${esc([i.originalName,i.romanization].filter(Boolean).join(' · '))}</div><p>${esc(i.description)}</p><div class="pr"><b>${esc(pt(i))}</b><small>${esc(po(i))}</small>${chips(i)}</div></div><div class="ph" data-q="${esc(i.imageQuery||'')}">${esc(i.emoji||'🍽')}<button class="pl" data-a="add" data-i="${n}">+</button></div></div>`;
+const card=(i,n)=>`<div class="it" data-a="open" data-i="${n}"><div class="tx"><b>${esc(i.translatedName)}</b><div class="sub">${esc([i.originalName,i.romanization].filter(Boolean).join(' · '))}</div><p>${esc(i.description)}</p><div class="pr"><b>${esc(pt(i))}</b><small>${esc(po(i))}</small>${chips(i)}</div></div><div class="ph" data-q="${esc(i.imageQuery||'')}"${okImg(IMG[i.imageQuery])?` style="background-image:url('${IMG[i.imageQuery]}')"`:''}>${okImg(IMG[i.imageQuery])?'':esc(i.emoji||'🍽')}<button class="pl" data-a="add" data-i="${n}">+</button></div></div>`;
 const cnt=()=>C.mid===MID?C.lines.reduce((s,l)=>s+l.qty,0):0;
 
 function openMenu(m,id){
-  M=m;MID=id;cat='';q='';rate=null;
+  M=m;MID=id;cat='';q='';rate=null;ensureCart();
   const subParts=[m.restaurantName?m.cuisine||'':'',m.taxNote||''].filter(Boolean).join(' · ');
   $('#menu').innerHTML=`<div class="bar"><button data-a="cm">‹</button><div class="tt"><b>${esc(m.restaurantName||m.cuisine||'')}</b><small>${esc(subParts)}</small></div><button data-a="ord" id="ob"></button></div>
 <div class="pd">
@@ -615,7 +677,7 @@ function openMenu(m,id){
   ob();show('#menu');mlist();
   getRate(m.currency,S.cur).then(r=>{rate=r;if(M===m)mlist()});
 }
-const ob=()=>{const b=$('#ob');if(b)b.innerHTML=`<small style="color:var(--pri)">${t('cart')}</small> ${cnt()}`};
+const ob=()=>{saveCart();const b=$('#ob');if(b)b.innerHTML=`<small style="color:var(--pri)">${t('cart')}</small> ${cnt()}`};
 function mlist(){const cs=[...new Set(M.items.map(i=>i.category||t('other')))];
   $('#tabs').innerHTML=[['',t('all'),M.items.length],...cs.map(c=>[c,c,M.items.filter(i=>(i.category||t('other'))===c).length])].map(([c,n,k])=>`<span class="tb ${cat===c?'on':''}" data-a="cat" data-c="${esc(c)}">${esc(n)} <small>${k}</small></span>`).join('');
   const ql=q.trim().toLowerCase();
@@ -643,9 +705,8 @@ function det(n){
 const LC={ja:'ja-JP',ko:'ko-KR',zh:'zh-TW',th:'th-TH',fr:'fr-FR',it:'it-IT',es:'es-ES',de:'de-DE',en:'en-US',vi:'vi-VN',id:'id-ID',pt:'pt-PT',ru:'ru-RU',tr:'tr-TR',ar:'ar-SA',hi:'hi-IN',nl:'nl-NL',pl:'pl-PL',cs:'cs-CZ',hu:'hu-HU'};
 function say(x){if(!('speechSynthesis' in window))return toast('No speech');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);const l=lang2();u.lang=LC[l]||l;u.rate=.9;speechSynthesis.speak(u)}
 
-function ensureCart(){
-  if(C.mid!==MID){C.lines=[];C.mid=MID;C.cur=M.currency;C.phrase=M.orderPhrase||'';C.avoid=new Set(S.avoid)}
-}
+function ensureCart(){if(C.mid===MID)return;saveCart();const c=CARTS[MID];
+  Object.assign(C,{mid:MID,cur:c?.cur||M.currency,phrase:c?c.phrase:(M.orderPhrase||''),avoid:new Set(c?.avoid||S.avoid),lines:(c?.lines||[]).map(l=>({...l,i:M.items[l.n]})).filter(l=>l.i)})}
 function addCartLine(n,opts=[],notes=[],customNote=''){
   ensureCart();
   const i=M.items[n];
@@ -655,7 +716,7 @@ function addCartLine(n,opts=[],notes=[],customNote=''){
   const nk=[...notes.map(x=>x.original),customNote].filter(Boolean).sort().join('|');
   const k=MID+':'+n+'::'+ok+'::'+nk;
   const l=C.lines.find(x=>x.k===k);
-  l?l.qty++:C.lines.push({k,i,qty:1,opts,notes,customNote,unitPrice});
+  l?l.qty++:C.lines.push({k,n,i,qty:1,opts,notes,customNote,unitPrice});
   ob();toast('＋1');
 }
 function handleAddClick(n){
@@ -672,6 +733,7 @@ function wait(keepAvOpen=false){
   const homeEstParts=[];
   if(conv()&&tot>0)homeEstParts.push(`≈ ${mon(tot*rate,S.cur)}`);
   if(M?.taxNote)homeEstParts.push(M.taxNote);
+  const np=activeLines.filter(l=>l.i.priceOriginal==null).length;if(np)homeEstParts.push(W(`不含 ${np} 項未標價`,`Excludes ${np} unpriced`,`価格未表示 ${np} 点を除く`));
   const avArr=[...C.avoid];
   const l=lang2(),avHead=AV_HEAD[l]||AV_HEAD.en;
   const avCard=avArr.length?`<div class="wcard"><small>${esc(avHead)}</small><b>${esc(avArr.map(avoidLocalPhrase).join(' · '))}</b><small style="color:var(--sub);font-weight:400">${esc(avArr.map(avNoLbl).join(' · '))}</small></div>`:'';
@@ -684,10 +746,11 @@ function wait(keepAvOpen=false){
     return `<div class="wl"><div><span class="wname">${esc(x.i.originalName)}</span>${optOrig?`<div class="wopt">→ ${esc(optOrig)}</div>`:''}${noteOrig?`<div class="wnote">※ ${esc(noteOrig)}</div>`:''}<small>${esc(subTxt)}</small></div><div class="qty"><button data-a="qty" data-k="${esc(x.k)}" data-d="-1">−</button>×${x.qty}<button data-a="qty" data-k="${esc(x.k)}" data-d="1">+</button></div></div>`;
   }).join('');
   const avEditor=`<details class="sec" style="margin-top:18px"${keepAvOpen?' open':''}><summary><span>⚙️ ${t('adjAvoid').replace('{n}',avArr.length)}</span><span>▾</span></summary>${AVK.map(k=>`<label class="ao">${esc(avNoLbl(k))}<input type="checkbox" data-wav="${k}" ${C.avoid.has(k)?'checked':''}></label>`).join('')}</details>`;
-  $('#wait').innerHTML=`<div class="bar pri"><button data-a="cw">✕</button><div class="tt"><b>${t('turn')}</b></div>${activeLines.length?`<button data-a="clrcart" style="font-size:.85rem;font-weight:600">${t('clear')}</button>`:'<span></span>'}</div>
+  $('#wait').className='scr '+(S.wth==='ink'?'ink':'paper')+(wedit?' edit':'')+(S.wnt?' nt':'');$('#wait').innerHTML=`<div class="bar pri"><button data-a="cw">✕</button><div class="tt"><b>${t('turn')}</b></div>${activeLines.length&&wedit?`<button data-a="clrcart" style="font-size:.85rem;font-weight:600">${t('clear')}</button>`:'<span></span>'}</div>
 <div class="pd" style="padding-bottom:150px">
+  <div class="wtool"><button class="btn sm" data-a="wth">${S.wth==='ink'?W('紙白','Paper','紙白'):W('墨黑','Ink','墨黑')}</button><button class="btn sm" data-a="wnt">${S.wnt?W('顯示翻譯','Show translation','翻訳を表示'):W('收起翻譯','Hide translation','翻訳を隠す')}</button><button class="btn sm" data-a="wcopy">${W('複製整單','Copy order','コピー')}</button><button class="btn sm" data-a="wedit">${wedit?W('完成編輯','Lock','ロック'):W('編輯','Edit','編集')}</button></div>
   ${activeLines.length?`<h2 class="big">${esc(C.phrase||'I would like to order:')}</h2>${avCard}${linesHtml}`:`<p class="sub" style="text-align:center;margin-top:40px">${t('emptyCart')}</p>`}
-  ${avEditor}
+  ${wedit?avEditor:''}
 </div>
 <div class="bb">
   <div class="rw"><span class="sub">${t('total')}</span><div class="totbox"><b>${esc(mon(tot,C.cur||M?.currency||'USD'))}</b>${homeEstParts.length?`<small>${esc(homeEstParts.join(' · '))}</small>`:''}</div></div>
@@ -698,11 +761,13 @@ function wait(keepAvOpen=false){
 }
 
 /* ---------- 主畫面 / 歷史 / 設定 ---------- */
-const hrow=h=>`<div class="hr" data-a="hist" data-id="${h.id}"><div class="th"${h.thumb?` style="background-image:url('${h.thumb}')"`:''}>${h.thumb?'':esc(h.menu.items?.[0]?.emoji||'🍽')}</div><div><b>${esc(h.menu.restaurantName||h.menu.cuisine||'—')}</b><div class="sub">${esc((h.menu.sourceLanguage||'').toUpperCase())} · ${h.menu.items.length} ${t('dishes')} · ${new Date(h.id).toLocaleDateString(S.ui==='zh'?'zh-TW':S.ui)}</div></div><small data-a="del" data-id="${h.id}" style="padding:6px">${t('del')}</small></div>`;
+const okTh=s=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s||'');
+const hrow=h=>`<div class="hr" data-a="hist" data-id="${h.id}"><div class="th"${okTh(h.thumb)?` style="background-image:url('${h.thumb}')"`:''}>${okTh(h.thumb)?'':esc(h.menu.items?.[0]?.emoji||'🍽')}</div><div><b>${esc(h.menu.restaurantName||h.menu.cuisine||'—')}</b><div class="sub">${esc((h.menu.sourceLanguage||'').toUpperCase())} · ${h.menu.items.length} ${t('dishes')} · ${new Date(h.id).toLocaleDateString(S.ui==='zh'?'zh-TW':S.ui)}</div></div><button class="dl" data-a="del" data-id="${h.id}">${t('del')}</button></div>`;
 function home(){
   const hasApi=Boolean(S.key||S.proxy);
-  $('#t-scan').innerHTML=`<b style="font-size:1.2rem;color:var(--pri)">🍽 Menuuu</b>
-<button class="scan" data-a="imp"><span class="cam">📋</span><div><b>${t('pasteBtn')}</b><small>${t('pasteSub')} · ${S.cur}</small></div></button>
+  $('#t-scan').innerHTML=`<div class="brand">Menuuu</div>
+<button class="scan gem" data-a="gem"><span class="cam">1</span><div><span class="step-num">STEP 1</span><br><b>${t('openGem')}</b><small>${t('openGemSub')}</small></div></button>
+<button class="scan imp" data-a="imp"><span class="cam">2</span><div><span class="step-num">STEP 2</span><br><b>${t('pasteBtn')}</b><small>${t('pasteSub')} · ${S.cur}</small></div></button>
 <details class="sec"${hasApi?' open':''}><summary><span>${t('apiSec')}</span><span>▾</span></summary>
   <div class="three">
     <label class="btn">📷 ${t('scan')}<input id="f1" type="file" accept="image/*" capture="environment" hidden></label>
@@ -711,14 +776,16 @@ function home(){
   </div>
 </details>
 <div id="err" class="err hid"></div>
-<h3>${t('recent')}</h3>${H.length?H.slice(0,5).map(hrow).join(''):`<p class="sub">${t('none')}</p>`}`;
+${resumeCard()}<h3>${t('recent')}</h3>${H.length?H.slice(0,5).map(hrow).join(''):`<p class="sub">${t('none')}</p>`}`;
 }
 const histv=()=>{$('#t-hist').innerHTML=`<h2>${t('hist')}</h2>${H.length?H.map(hrow).join(''):`<p class="sub">${t('none')}</p>`}`};
 function setv(){let dn;try{dn=new Intl.DisplayNames([S.ui==='zh'?'zh-TW':S.ui],{type:'currency'})}catch{}
   const cs=Intl.supportedValuesOf?Intl.supportedValuesOf('currency'):['USD','EUR','JPY','GBP','TWD','KRW','CNY','HKD','THB','SGD','AUD','CAD','CZK','HUF','PLN'];
   $('#t-set').innerHTML=`<h2>${t('set')}</h2>
 <label class="f">${t('uiL')}</label><select id="sui">${[['en','English'],['zh','繁體中文'],['ja','日本語']].map(([k,n])=>`<option value="${k}" ${k===S.ui?'selected':''}>${n}</option>`).join('')}</select>
+<label class="f">${W('外觀','Appearance','外観')}</label><select id="sth">${[['auto',W('跟隨系統','System','システム')],['light',W('淺色','Light','ライト')],['dark',W('深色','Dark','ダーク')]].map(([k,n])=>`<option value="${k}" ${k===(S.theme||'auto')?'selected':''}>${n}</option>`).join('')}</select>
 <label class="f">${t('cur')}</label><select id="scur">${cs.map(c=>`<option value="${c}" ${c===S.cur?'selected':''}>${c}${dn?' · '+esc(dn.of(c)||''):''}</option>`).join('')}</select>
+<label class="f">${t('gemUrl')}</label><input id="sgem" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="googlegemini://" value="${esc(S.gemUrl)}"><small style="display:block;margin-top:4px;line-height:1.45">${esc(t('gemUrlHint'))}</small>
 <label class="f">${t('myAvoid')}</label><div class="card">${AVK.map(k=>`<label class="ao">${esc(avNoLbl(k))}<input type="checkbox" data-av="${k}" ${S.avoid.includes(k)?'checked':''}></label>`).join('')}</div>
 <label class="f">${t('mine')}</label><div class="card">${AK.map(k=>`<label class="ao">${esc(aname(k))}<input type="checkbox" data-alg="${k}" ${S.alg.includes(k)?'checked':''}></label>`).join('')}</div>
 <details class="sec"><summary><span>${t('apiSec')}</span><span>▾</span></summary>
@@ -727,14 +794,22 @@ function setv(){let dn;try{dn=new Intl.DisplayNames([S.ui==='zh'?'zh-TW':S.ui],{
   <label class="f">${t('model')}</label><input id="smod" type="text" value="${esc(S.model)}">
   <label class="f">${t('proxy')}</label><input id="sprx" type="text" placeholder="https://…workers.dev" value="${esc(S.proxy)}">
 </details>`}
-const nav=()=>{$('#nav').innerHTML=[['scan','📋',t('home')],['hist','🕘',t('hist')],['set','⚙️',t('set')]].map(([k,e,l])=>`<button data-t="${k}" class="${TAB===k?'on':''}">${e}<small>${l}</small></button>`).join('')};
+const nav=()=>{$('#nav').innerHTML=[['scan','📋',t('home')],['hist','🕘',t('hist')],['set','⚙️',t('set')]].map(([k,e,l])=>`<button data-t="${k}" class="${TAB===k?'on':''}"><small>${l}</small></button>`).join('')};
 function tab(k){TAB=k;$d.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+k));nav();({scan:home,hist:histv,set:setv})[k]();scrollTo(0,0)}
 const all=()=>{nav();home();histv();setv();$d.documentElement.lang=S.ui};
 
 $d.addEventListener('click',e=>{const nb=e.target.closest('nav button');if(nb)return tab(nb.dataset.t);
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=+b.dataset.i;
-  if(a==='del'){e.stopPropagation();H=H.filter(h=>String(h.id)!==b.dataset.id);sv('ml_history',H);home();histv()}
+  if(a==='del'){e.stopPropagation();const ix=H.findIndex(h=>String(h.id)===b.dataset.id);if(ix>-1){UNDO={h:H[ix],ix,cart:CARTS[H[ix].id]};H.splice(ix,1);delete CARTS[b.dataset.id];sv('ml_history',H);sv('ml_cart',CARTS);home();histv();toastUndo(W('已刪除','Deleted','削除しました'))}}
+  else if(a==='undo'){if(UNDO){H.splice(Math.min(UNDO.ix,H.length),0,UNDO.h);if(UNDO.cart)CARTS[UNDO.h.id]=UNDO.cart;UNDO=null;sv('ml_history',H);sv('ml_cart',CARTS);home();histv();hide('#toast')}}
+  else if(a==='resume'){const h=H.find(h=>String(h.id)===b.dataset.id);if(h)openMenu(h.menu,h.id)}
+  else if(a==='dropcart'){delete CARTS[b.dataset.id];if(String(C.mid)===b.dataset.id)C.lines=[];sv('ml_cart',CARTS);home()}
+  else if(a==='wedit'){wedit=!wedit;wait()}
+  else if(a==='wth'){S.wth=S.wth==='ink'?'paper':'ink';sv('ml_s',S);wait()}
+  else if(a==='wnt'){S.wnt=!S.wnt;sv('ml_s',S);wait()}
+  else if(a==='wcopy')copyOrder()
   else if(a==='hist'){const h=H.find(h=>String(h.id)===b.dataset.id);if(h)openMenu(h.menu,h.id)}
+  else if(a==='gem')openGemini();
   else if(a==='imp')openImp('new');
   else if(a==='app')openImp('append');
   else if(a==='cimp')hide('#imp');
@@ -752,11 +827,11 @@ $d.addEventListener('click',e=>{const nb=e.target.closest('nav button');if(nb)re
   else if(a==='opick')toggleOptPick(+b.dataset.g,+b.dataset.o);
   else if(a==='onote'){const qi=+b.dataset.q;OPT.notes.has(qi)?OPT.notes.delete(qi):OPT.notes.add(qi);const sc=$('#opt').scrollTop;renderOpt();$('#opt').scrollTop=sc}
   else if(a==='optok')submitOpt();
-  else if(a==='ord')wait();
+  else if(a==='ord'){wedit=false;wait()}
   else if(a==='cw')hide('#wait');
   else if(a==='clrcart'){C.lines=[];ob();wait()}
   else if(a==='qty'){const l=C.lines.find(l=>l.k===b.dataset.k);if(l){l.qty+=+b.dataset.d;if(l.qty<=0)C.lines=C.lines.filter(x=>x!==l);ob();wait()}}});
 
-all();warmRates();
+applyTheme();all();warmRates();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
