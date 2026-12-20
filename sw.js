@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
     const c = await caches.open(CACHE);
     try {
       const r = await fetch(e.request, { signal: AbortSignal.timeout(3500) });
-      if (r.ok && r.type === 'basic' && !r.redirected) e.waitUntil(c.put(e.request, r.clone()));
+      if (r.ok && r.type === 'basic' && !r.redirected) e.waitUntil(c.put(e.request, r.clone()).catch(() => {}));
       return r;
     } catch {
       return (await c.match(e.request, { ignoreSearch: true })) || (e.request.mode === 'navigate' ? ((await c.match('./')) || (await c.match('index.html'))) : undefined) || Response.error();

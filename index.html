@@ -46,7 +46,7 @@ textarea{min-height:180px;resize:vertical;font-family:ui-monospace,SFMono-Regula
 .ch{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;background:var(--bg);border:1px solid var(--ln);border-radius:99px;padding:2px 8px}
 .ch i,.mc i{width:8px;height:8px;border-radius:50%;display:inline-block}.ch.r{background:var(--rb);color:var(--red);border-color:var(--red)}
 .ch.amb{background:var(--ab);color:var(--amb);border-color:var(--abn);font-weight:600}
-.ch.opt{background:color-mix(in srgb,var(--pri) 12%,var(--cd));color:var(--pri);border-color:var(--pri);font-weight:600}
+.ch.opt{background:var(--pri-soft);color:var(--pri);border-color:var(--pri);font-weight:600}
 .hero{position:relative;height:250px;background:#d7e4e7 center/cover;display:grid;place-items:center}.em{font-size:5rem}
 .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:34px;height:34px;border-radius:50%;border:0;background:#0008;color:#fff;cursor:pointer}
 .bd{position:absolute;right:10px;bottom:28px;background:#0009;color:#fff;border-radius:6px;padding:2px 8px}
@@ -75,7 +75,7 @@ details.sec[open] summary{margin-bottom:10px}
 .oghd b{font-size:1rem}.ogb{font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--ln);color:var(--sub)}
 .ogb.req{background:var(--rb);color:var(--red);border-color:var(--red);font-weight:600}
 .orow{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1.5px solid var(--ln);border-radius:12px;background:var(--cd);margin:7px 0;cursor:pointer}
-.orow.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 8%,var(--cd))}
+.orow.on{border-color:var(--pri);background:var(--pri-soft)}
 .ock{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--sub);display:grid;place-items:center;font-size:.85rem;font-weight:800;color:#fff}
 .orow.mul .ock{border-radius:6px}.orow.on .ock{background:var(--pri);border-color:var(--pri)}
 .otx{flex:1;min-width:0}.otx b{display:block}.otx small{display:block}.oprc{font-weight:700;color:var(--pri);white-space:nowrap;font-size:.9rem}
@@ -110,6 +110,7 @@ nav button{position:relative;font-size:.8rem;padding:12px 0}nav button.on::befor
 #wait .wnote{background:var(--ab);padding:4px 10px;border-radius:8px;font-size:1.1rem;color:var(--amb)}
 #wait .wcard{border:3px solid var(--abn)}#wait .wcard b{font-size:1.5rem}
 #wait:not(.edit) .qty button{display:none}#wait .qty{font-size:2rem}#wait.nt .wl small{display:none}#wait .wl small{font-size:.95rem;color:var(--sub)}
+#wait.f1{--fs:1.2}#wait.f2{--fs:1.4}#wait .wl .wname{font-size:calc(2rem*var(--fs,1))}#wait .wopt{font-size:calc(1.25rem*var(--fs,1))}#wait .wnote{font-size:calc(1.1rem*var(--fs,1))}
 </style></head><body>
 <section id="t-scan" class="tab on"></section><section id="t-hist" class="tab"></section><section id="t-set" class="tab"></section>
 <nav id="nav"></nav><div id="menu" class="scr hid"></div><div id="det" class="scr hid"></div><div id="wait" class="scr hid"></div><div id="opt" class="scr hid"></div><div id="imp" class="scr hid"></div>
@@ -119,7 +120,7 @@ nav button{position:relative;font-size:.8rem;padding:12px 0}nav button.on::befor
 const $=s=>$d.querySelector(s),$d=document,esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},sv=(k,v)=>{const w=()=>localStorage.setItem(k,JSON.stringify(v));try{w()}catch{try{for(const x of Object.keys(IMG))delete IMG[x];localStorage.removeItem('ml_img');w()}catch{try{if(k==='ml_history'&&v.length>1){v.splice(Math.max(1,v.length-5));w()}else throw 0}catch{toast(W('儲存空間已滿，請先刪除舊紀錄','Storage full — delete old menus','保存容量が不足しています'))}}}};
 const W=(z,e,j)=>S.ui==='zh'?z:S.ui==='ja'?j:e;
-const show=s=>$(s).classList.remove('hid'),hide=s=>$(s).classList.add('hid');
+let WL=null;const show=s=>$(s).classList.remove('hid'),hide=s=>{$(s).classList.add('hid');if(s==='#wait'&&WL){WL.release().catch(()=>{});WL=null}};
 let tt;function toast(m){const e=$('#toast');e.textContent=m;show('#toast');clearTimeout(tt);tt=setTimeout(()=>hide('#toast'),2400)}
 
 /* i18n */
@@ -282,7 +283,7 @@ const C={mid:0,cur:'',phrase:'',lines:[],avoid:new Set()},CARTS=ld('ml_cart',{})
 const packCart=c=>({cur:c.cur,phrase:c.phrase,avoid:[...c.avoid],lines:c.lines.map(l=>({k:l.k,n:l.n,qty:l.qty,opts:l.opts,notes:l.notes,customNote:l.customNote,unitPrice:l.unitPrice}))});
 function saveCart(){if(C.mid){if(C.lines.length)CARTS[C.mid]=packCart(C);else delete CARTS[C.mid]}sv('ml_cart',CARTS)}
 function toastUndo(m){const e=$('#toast');e.innerHTML=esc(m)+'<u data-a="undo">'+W('復原','Undo','元に戻す')+'</u>';show('#toast');clearTimeout(tt);tt=setTimeout(()=>{hide('#toast');UNDO=null},5000)}
-function applyTheme(){const r=$d.documentElement;if(S.theme&&S.theme!=='auto')r.dataset.theme=S.theme;else delete r.dataset.theme}
+function applyTheme(){const r=$d.documentElement;if(S.theme&&S.theme!=='auto')r.dataset.theme=S.theme;else delete r.dataset.theme;const c={light:'#F5F3EC',dark:'#101612'}[S.theme];$d.querySelectorAll('meta[name=theme-color]').forEach((m,i)=>m.content=c||(i?'#101612':'#F5F3EC'))}
 function copyTxt(txt,msg){(navigator.clipboard?.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(msg),()=>{const ta=$d.createElement('textarea');ta.value=txt;$d.body.append(ta);ta.select();try{$d.execCommand('copy');toast(msg)}catch{}ta.remove()})}
 async function exportBackup(){const {key,proxy,...ss}=S;const txt=JSON.stringify({app:'menuuu',v:2,exportedAt:new Date().toISOString(),settings:ss,history:H},null,1);
   try{const f=new File([txt],'menuuu-backup-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
@@ -295,7 +296,7 @@ function importBackup(text){
     const st=d.settings||{};
     if(d.settings&&confirm(W('同時還原設定（外觀、語言、忌口）？','Restore settings too?','設定も復元しますか？'))){
       ['tgt','cur','theme','wth'].forEach(k=>{if(typeof st[k]==='string'&&st[k].length<16)S[k]=st[k]});
-      if(['zh','en','ja'].includes(st.ui))S.ui=st.ui;S.wnt=!!st.wnt;
+      if(['zh','en','ja'].includes(st.ui))S.ui=st.ui;S.wnt=!!st.wnt;if(Array.isArray(st.alg))S.alg=st.alg.filter(k=>AK.includes(k));
       if(Array.isArray(st.avoid))S.avoid=st.avoid.filter(k=>k in AV_KW);
       if(typeof st.gemUrl==='string'&&/^(googlegemini|shortcuts|https?):/i.test(st.gemUrl))S.gemUrl=st.gemUrl.slice(0,300);
       sv('ml_s',S);applyTheme();all()}
@@ -547,7 +548,7 @@ function applyImport(raw){
     const m=parseMenuJson(raw,customName);
     if(impMode==='append'&&M){
       if(m._cx&&m.currency!==M.currency&&!confirm(W(`新批次幣別是 ${m.currency}，目前菜單是 ${M.currency}。仍要追加嗎？（價格不會換算）`,`New pages use ${m.currency}, this menu uses ${M.currency}. Append anyway? (no conversion)`,`新しいページの通貨は ${m.currency}、現在は ${M.currency} です。追加しますか？（換算なし）`)))return;
-      const nm=x=>x.originalName.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]+/g,'');
+      const nm=x=>x.originalName.normalize('NFKC').toLowerCase().replace(/[\s\p{P}]+/gu,'');
       const fresh=m.items.filter(x=>{const d=M.items.find(y=>nm(y)===nm(x)&&(y.priceOriginal==null||x.priceOriginal==null||Math.abs(y.priceOriginal-x.priceOriginal)<.005));
         if(!d)return true;if(d.priceOriginal==null&&x.priceOriginal!=null)d.priceOriginal=x.priceOriginal;return false});
       if(!M.restaurantName&&m.restaurantName)M.restaurantName=m.restaurantName;
@@ -644,7 +645,7 @@ $d.addEventListener('change',e=>{const i=e.target,id=i.id;
   else if(id==='sui'){S.ui=i.value;sv('ml_s',S);all()}else if(id==='stg')S.tgt=i.value;else if(id==='sth'){S.theme=i.value;applyTheme()}else if(id==='scur'){S.cur=i.value;warmRates()}
   else if(i.dataset.alg)S.alg=i.checked?[...new Set([...S.alg,i.dataset.alg])]:S.alg.filter(a=>a!==i.dataset.alg);
   else if(i.dataset.av)S.avoid=i.checked?[...new Set([...S.avoid,i.dataset.av])]:S.avoid.filter(a=>a!==i.dataset.av);
-  else if(i.dataset.wav){ensureCart();if(i.checked)C.avoid.add(i.dataset.wav);else C.avoid.delete(i.dataset.wav);wait(true);return}
+  else if(i.dataset.wav){ensureCart();if(i.checked)C.avoid.add(i.dataset.wav);else C.avoid.delete(i.dataset.wav);saveCart();wait(true);return}
   else return;sv('ml_s',S)});
 let qt;$d.addEventListener('compositionend',e=>{if(e.target.id==='q'){q=e.target.value;mlist()}});
 $d.addEventListener('input',e=>{const i=e.target;
@@ -769,9 +770,9 @@ function wait(keepAvOpen=false){
     return `<div class="wl"><div><span class="wname">${esc(x.i.originalName)}</span>${optOrig?`<div class="wopt">→ ${esc(optOrig)}</div>`:''}${noteOrig?`<div class="wnote">※ ${esc(noteOrig)}</div>`:''}<small>${esc(subTxt)}</small></div><div class="qty"><button data-a="qty" data-k="${esc(x.k)}" data-d="-1">−</button>×${x.qty}<button data-a="qty" data-k="${esc(x.k)}" data-d="1">+</button></div></div>`;
   }).join('');
   const avEditor=`<details class="sec" style="margin-top:18px"${keepAvOpen?' open':''}><summary><span>⚙️ ${t('adjAvoid').replace('{n}',avArr.length)}</span><span>▾</span></summary>${AVK.map(k=>`<label class="ao">${esc(avNoLbl(k))}<input type="checkbox" data-wav="${k}" ${C.avoid.has(k)?'checked':''}></label>`).join('')}</details>`;
-  $('#wait').className='scr '+(S.wth==='ink'?'ink':'paper')+(wedit?' edit':'')+(S.wnt?' nt':'');$('#wait').innerHTML=`<div class="bar pri"><button data-a="cw">✕</button><div class="tt"><b>${t('turn')}</b></div>${activeLines.length&&wedit?`<button data-a="clrcart" style="font-size:.85rem;font-weight:600">${t('clear')}</button>`:'<span></span>'}</div>
+  $('#wait').className='scr '+(S.wth==='ink'?'ink':'paper')+(wedit?' edit':'')+(S.wnt?' nt':'')+' f'+(S.wfs|0);try{if(!WL)navigator.wakeLock?.request('screen').then(l=>{WL=l;l.addEventListener('release',()=>{WL=null})}).catch(()=>{})}catch{}$('#wait').innerHTML=`<div class="bar pri"><button data-a="cw">✕</button><div class="tt"><b>${t('turn')}</b></div>${activeLines.length&&wedit?`<button data-a="clrcart" style="font-size:.85rem;font-weight:600">${t('clear')}</button>`:'<span></span>'}</div>
 <div class="pd" style="padding-bottom:150px">
-  <div class="wtool"><button class="btn sm" data-a="wth">${S.wth==='ink'?W('紙白','Paper','紙白'):W('墨黑','Ink','墨黑')}</button><button class="btn sm" data-a="wnt">${S.wnt?W('顯示翻譯','Show translation','翻訳を表示'):W('收起翻譯','Hide translation','翻訳を隠す')}</button><button class="btn sm" data-a="wcopy">${W('複製整單','Copy order','コピー')}</button><button class="btn sm" data-a="wedit">${wedit?W('完成編輯','Lock','ロック'):W('編輯','Edit','編集')}</button></div>
+  <div class="wtool"><button class="btn sm" data-a="wth">${S.wth==='ink'?W('紙白','Paper','紙白'):W('墨黑','Ink','墨黑')}</button><button class="btn sm" data-a="wnt">${S.wnt?W('顯示翻譯','Show translation','翻訳を表示'):W('收起翻譯','Hide translation','翻訳を隠す')}</button><button class="btn sm" data-a="wcopy">${W('複製整單','Copy order','コピー')}</button><button class="btn sm" data-a="wfs">A${['','＋','＋＋'][S.wfs|0]}</button><button class="btn sm" data-a="wedit">${wedit?W('完成編輯','Lock','ロック'):W('編輯','Edit','編集')}</button></div>
   ${activeLines.length?`<h2 class="big">${esc(C.phrase||'I would like to order:')}</h2>${avCard}${linesHtml}`:`<p class="sub" style="text-align:center;margin-top:40px">${t('emptyCart')}</p>`}
   ${wedit?avEditor:''}
 </div>
@@ -833,7 +834,7 @@ $d.addEventListener('click',e=>{const nb=e.target.closest('nav button');if(nb)re
   else if(a==='wedit'){wedit=!wedit;wait()}
   else if(a==='wth'){S.wth=S.wth==='ink'?'paper':'ink';sv('ml_s',S);wait()}
   else if(a==='wnt'){S.wnt=!S.wnt;sv('ml_s',S);wait()}
-  else if(a==='wcopy')copyOrder();else if(a==='bkx')exportBackup();else if(a==='bki')$('#bkf').click();else if(a==='bkc')navigator.clipboard.readText().then(importBackup,()=>toast(W('無法讀取剪貼簿','Clipboard unavailable','クリップボードを読めません')));else if(a==='ren')renameMenu()
+  else if(a==='wcopy')copyOrder();else if(a==='bkx')exportBackup();else if(a==='bki')$('#bkf').click();else if(a==='bkc')navigator.clipboard.readText().then(importBackup,()=>toast(W('無法讀取剪貼簿','Clipboard unavailable','クリップボードを読めません')));else if(a==='ren')renameMenu();else if(a==='wfs'){S.wfs=((S.wfs|0)+1)%3;sv('ml_s',S);wait()}
   else if(a==='hist'){const h=H.find(h=>String(h.id)===b.dataset.id);if(h)openMenu(h.menu,h.id)}
   else if(a==='gem')openGemini();
   else if(a==='imp')openImp('new');
@@ -842,7 +843,7 @@ $d.addEventListener('click',e=>{const nb=e.target.closest('nav button');if(nb)re
   else if(a==='clip')pasteClipboard();
   else if(a==='impclr'){const ta=$('#imp-txt');if(ta){ta.value='';ta.focus()}hide('#imp-err')}
   else if(a==='impgo')applyImport($('#imp-txt')?.value||'');
-  else if(a==='cm')hide('#menu');
+  else if(a==='cm'){hide('#menu');home()}
   else if(a==='cat'){cat=b.dataset.c;mlist()}
   else if(a==='open')det(n);
   else if(a==='cd')hide('#det');
