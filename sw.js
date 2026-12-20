@@ -1,5 +1,5 @@
 // Menuuu SW v6：網路優先（3.5 秒逾時）→ 快取；只快取成功回應
-const CACHE = 'menuuu-v6';
+const CACHE = 'menuuu-v7';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();

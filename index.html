@@ -111,6 +111,10 @@ nav button{position:relative;font-size:.8rem;padding:12px 0}nav button.on::befor
 #wait .wcard{border:3px solid var(--abn)}#wait .wcard b{font-size:1.5rem}
 #wait:not(.edit) .qty button{display:none}#wait .qty{font-size:2rem}#wait.nt .wl small{display:none}#wait .wl small{font-size:.95rem;color:var(--sub)}
 #wait.f1{--fs:1.2}#wait.f2{--fs:1.4}#wait .wl .wname{font-size:calc(2rem*var(--fs,1))}#wait .wopt{font-size:calc(1.25rem*var(--fs,1))}#wait .wnote{font-size:calc(1.1rem*var(--fs,1))}
+nav button svg{display:block;margin:0 auto 3px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}nav button{font-size:.75rem}
+.fcb{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;min-height:54px;padding:14px 18px;border-radius:18px;background:var(--pri);color:var(--onpri);display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;box-shadow:0 6px 20px #0000003a;cursor:pointer}.fcb.hid{display:none}
+#menu.hasc::after{content:"";display:block;height:calc(92px + env(safe-area-inset-bottom))}
+#wait:not(.edit) .ledit{display:none}.ledit{margin-top:8px}
 </style></head><body>
 <section id="t-scan" class="tab on"></section><section id="t-hist" class="tab"></section><section id="t-set" class="tab"></section>
 <nav id="nav"></nav><div id="menu" class="scr hid"></div><div id="det" class="scr hid"></div><div id="wait" class="scr hid"></div><div id="opt" class="scr hid"></div><div id="imp" class="scr hid"></div>
@@ -594,6 +598,11 @@ function optDelta(){
   (i.optionGroups||[]).forEach((g,gi)=>{for(const oi of OPT.sel[gi])d+=(g.options[oi]?.priceDelta||0)});
   return d;
 }
+function optLabel(){const i=M.items[OPT.n],base=i.priceOriginal,d=optDelta(),tot=base!=null?base+d:(d>0?d:null),pre=base==null&&tot!=null?'+':'';
+  const ps=tot!=null?(conv()?`${mon(tot*rate,S.cur)} (${mon(tot,M.currency)})`:mon(tot,M.currency)):'';
+  return (OPT.edit?'✓ '+W('儲存','Save','保存'):'＋ '+t('add'))+(ps?' · '+pre+esc(ps):'')}
+function updateOpt(){$d.querySelectorAll('#opt .orow').forEach(r=>{const on=OPT.sel[+r.dataset.g].has(+r.dataset.o);r.classList.toggle('on',on);r.querySelector('.ock').textContent=on?'✓':''});
+  $d.querySelectorAll('#opt .npill').forEach(p=>p.classList.toggle('on',OPT.notes.has(+p.dataset.q)));const b=$('#opt [data-a=optok]');if(b)b.textContent=optLabel()}
 function renderOpt(){
   const i=M.items[OPT.n],groups=i.optionGroups||[];
   const base=i.priceOriginal,tot=base!=null?base+optDelta():(optDelta()>0?optDelta():null),pre=base==null&&tot!=null?'+':'';
@@ -610,7 +619,7 @@ function renderOpt(){
   const nHtml=`<div class="ogrp"><div class="oghd"><b>${t('dishNoteLbl')}</b></div><div class="npills">${OPT.qlist.map((q,qi)=>`<button type="button" class="npill ${OPT.notes.has(qi)?'on':''}" data-a="onote" data-q="${qi}">${esc(q.translated)}</button>`).join('')}</div><input id="opt-cust" type="text" placeholder="${esc(t('customNotePh'))}" value="${esc(OPT.custom)}"></div>`;
   $('#opt').innerHTML=`<div class="bar"><button data-a="copt">✕</button><div class="tt"><b>${esc(i.translatedName)}</b><small>${esc(i.originalName)}</small></div><span></span></div>
 <div class="pd" style="padding-bottom:110px">${gHtml}${nHtml}</div>
-<div class="bb"><button class="btn pri" data-a="optok">＋ ${t('add')}${priceStr?' · '+pre+esc(priceStr):''}</button></div>`;
+<div class="bb"><button class="btn pri" data-a="optok">${optLabel()}</button></div>`;
 }
 function toggleOptPick(gi,oi){
   const g=(M.items[OPT.n].optionGroups||[])[gi];if(!g)return;
@@ -623,7 +632,7 @@ function toggleOptPick(gi,oi){
     else if(s.size>=g.maxSelect)return toast(t('maxToast').replace('{n}',g.maxSelect));
     else s.add(oi);
   }
-  const sc=$('#opt').scrollTop;renderOpt();$('#opt').scrollTop=sc;
+  updateOpt();
 }
 function submitOpt(){
   const i=M.items[OPT.n],groups=i.optionGroups||[];
@@ -635,7 +644,7 @@ function submitOpt(){
   groups.forEach((g,gi)=>{for(const oi of [...OPT.sel[gi]].sort((a,b)=>a-b)){const o=g.options[oi];if(o)chosenOpts.push({g:g.name,originalName:o.originalName,translatedName:o.translatedName,priceDelta:o.priceDelta||0})}});
   const chosenNotes=[...OPT.notes].sort((a,b)=>a-b).map(qi=>OPT.qlist[qi]).filter(Boolean);
   const custom=(OPT.custom||'').trim();
-  addCartLine(OPT.n,chosenOpts,chosenNotes,custom);
+  if(OPT.edit)replaceLine(OPT.edit,OPT.n,chosenOpts,chosenNotes,custom);else addCartLine(OPT.n,chosenOpts,chosenNotes,custom);
   hide('#opt');
 }
 
@@ -701,7 +710,11 @@ function openMenu(m,id){
   ob();show('#menu');mlist();
   getRate(m.currency,S.cur).then(r=>{rate=r;if(M===m)mlist()});
 }
-const ob=()=>{saveCart();const b=$('#ob');if(b)b.innerHTML=`<small style="color:var(--pri)">${t('cart')}</small> ${cnt()}`};
+const ob=()=>{saveCart();const b=$('#ob');if(b)b.innerHTML=`<small style="color:var(--pri)">${t('cart')}</small> ${cnt()}`;
+  if(!M)return;let f=$('#fcb');if(!f){f=$d.createElement('div');f.id='fcb';f.className='fcb hid';f.dataset.a='ord';$('#menu').append(f)}
+  const n=cnt(),tot=C.mid===MID?C.lines.reduce((x,l)=>x+(l.unitPrice||0)*l.qty,0):0;
+  f.classList.toggle('hid',!n);$('#menu').classList.toggle('hasc',n>0);
+  f.innerHTML=`<span>${n} ${W('項','items','点')}${tot>0?' · '+(conv()?'≈'+mon(tot*rate,S.cur):mon(tot,M.currency)):''}</span><span>${W('展示點餐','Show order','注文を見せる')} ›</span>`};
 function mlist(){const cs=[...new Set(M.items.map(i=>i.category||t('other')))];
   $('#tabs').innerHTML=[['',t('all'),M.items.length],...cs.map(c=>[c,c,M.items.filter(i=>(i.category||t('other'))===c).length])].map(([c,n,k])=>`<span class="tb ${cat===c?'on':''}" data-a="cat" data-c="${esc(c)}">${esc(n)} <small>${k}</small></span>`).join('');
   const ql=q.trim().toLowerCase();
@@ -743,6 +756,15 @@ function addCartLine(n,opts=[],notes=[],customNote=''){
   l?l.qty++:C.lines.push({k,n,i,qty:1,opts,notes,customNote,unitPrice});
   ob();toast('＋1');
 }
+const lineKey=(n,opts,notes,cn)=>MID+':'+n+'::'+opts.map(o=>o.g+':'+o.originalName).sort().join('|')+'::'+[...notes.map(x=>x.original),cn].filter(Boolean).sort().join('|');
+function replaceLine(oldK,n,opts,notes,customNote){const ix=C.lines.findIndex(x=>x.k===oldK);if(ix<0)return;const old=C.lines[ix],i=M.items[n];
+  const unitPrice=(i.priceOriginal||0)+opts.reduce((x,o)=>x+(o.priceDelta||0),0),k=lineKey(n,opts,notes,customNote),dup=C.lines.find((x,j)=>j!==ix&&x.k===k);
+  if(dup){dup.qty+=old.qty;C.lines.splice(ix,1)}else C.lines[ix]={...old,k,opts,notes,customNote,unitPrice};
+  ob();wait();toast(W('已更新','Updated','更新しました'))}
+function editLine(k){const l=C.lines.find(x=>x.k===k);if(!l)return;const gs=l.i.optionGroups||[],ql=menuQuickNotes(),ns=new Set();
+  (l.notes||[]).forEach(n=>{let qi=ql.findIndex(q=>q.original===n.original);if(qi<0){ql.push(n);qi=ql.length-1}ns.add(qi)});
+  OPT={n:l.n,sel:gs.map(g=>new Set(g.options.map((o,oi)=>(l.opts||[]).some(p=>p.g===g.name&&p.originalName===o.originalName)?oi:-1).filter(x=>x>=0))),notes:ns,custom:l.customNote||'',qlist:ql,edit:k};
+  renderOpt();show('#opt');$('#opt').scrollTop=0}
 function handleAddClick(n){
   const i=M.items[n];
   if((i.optionGroups||[]).length)return openOpt(n);
@@ -767,7 +789,7 @@ function wait(keepAvOpen=false){
     const noteOrig=[...(x.notes||[]).map(n=>n.original),x.customNote].filter(Boolean).join(' · ');
     const noteTran=[...(x.notes||[]).map(n=>n.translated),x.customNote].filter(Boolean).join(' · ');
     const subTxt=[x.i.romanization,x.i.translatedName,optTran,noteTran].filter(Boolean).join(' · ');
-    return `<div class="wl"><div><span class="wname">${esc(x.i.originalName)}</span>${optOrig?`<div class="wopt">→ ${esc(optOrig)}</div>`:''}${noteOrig?`<div class="wnote">※ ${esc(noteOrig)}</div>`:''}<small>${esc(subTxt)}</small></div><div class="qty"><button data-a="qty" data-k="${esc(x.k)}" data-d="-1">−</button>×${x.qty}<button data-a="qty" data-k="${esc(x.k)}" data-d="1">+</button></div></div>`;
+    return `<div class="wl"><div><span class="wname">${esc(x.i.originalName)}</span>${optOrig?`<div class="wopt">→ ${esc(optOrig)}</div>`:''}${noteOrig?`<div class="wnote">※ ${esc(noteOrig)}</div>`:''}<small>${esc(subTxt)}</small><button class="btn sm ledit" data-a="ledit" data-k="${esc(x.k)}">${W('編輯','Edit','編集')}</button></div><div class="qty"><button data-a="qty" data-k="${esc(x.k)}" data-d="-1">−</button>×${x.qty}<button data-a="qty" data-k="${esc(x.k)}" data-d="1">+</button></div></div>`;
   }).join('');
   const avEditor=`<details class="sec" style="margin-top:18px"${keepAvOpen?' open':''}><summary><span>⚙️ ${t('adjAvoid').replace('{n}',avArr.length)}</span><span>▾</span></summary>${AVK.map(k=>`<label class="ao">${esc(avNoLbl(k))}<input type="checkbox" data-wav="${k}" ${C.avoid.has(k)?'checked':''}></label>`).join('')}</details>`;
   $('#wait').className='scr '+(S.wth==='ink'?'ink':'paper')+(wedit?' edit':'')+(S.wnt?' nt':'')+' f'+(S.wfs|0);try{if(!WL)navigator.wakeLock?.request('screen').then(l=>{WL=l;l.addEventListener('release',()=>{WL=null})}).catch(()=>{})}catch{}$('#wait').innerHTML=`<div class="bar pri"><button data-a="cw">✕</button><div class="tt"><b>${t('turn')}</b></div>${activeLines.length&&wedit?`<button data-a="clrcart" style="font-size:.85rem;font-weight:600">${t('clear')}</button>`:'<span></span>'}</div>
@@ -821,7 +843,8 @@ function setv(){let dn;try{dn=new Intl.DisplayNames([S.ui==='zh'?'zh-TW':S.ui],{
   <label class="f">${t('model')}</label><input id="smod" type="text" value="${esc(S.model)}">
   <label class="f">${t('proxy')}</label><input id="sprx" type="text" placeholder="https://…workers.dev" value="${esc(S.proxy)}">
 </details>`}
-const nav=()=>{$('#nav').innerHTML=[['scan','📋',t('home')],['hist','🕘',t('hist')],['set','⚙️',t('set')]].map(([k,e,l])=>`<button data-t="${k}" class="${TAB===k?'on':''}"><small>${l}</small></button>`).join('')};
+const ICO={scan:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',hist:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
+const nav=()=>{$('#nav').innerHTML=[['scan',t('home')],['hist',t('hist')],['set',t('set')]].map(([k,l])=>`<button data-t="${k}" class="${TAB===k?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><small>${l}</small></button>`).join('')};
 function tab(k){TAB=k;$d.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+k));nav();({scan:home,hist:histv,set:setv})[k]();scrollTo(0,0)}
 const all=()=>{nav();home();histv();setv();$d.documentElement.lang=S.ui};
 
@@ -834,7 +857,7 @@ $d.addEventListener('click',e=>{const nb=e.target.closest('nav button');if(nb)re
   else if(a==='wedit'){wedit=!wedit;wait()}
   else if(a==='wth'){S.wth=S.wth==='ink'?'paper':'ink';sv('ml_s',S);wait()}
   else if(a==='wnt'){S.wnt=!S.wnt;sv('ml_s',S);wait()}
-  else if(a==='wcopy')copyOrder();else if(a==='bkx')exportBackup();else if(a==='bki')$('#bkf').click();else if(a==='bkc')navigator.clipboard.readText().then(importBackup,()=>toast(W('無法讀取剪貼簿','Clipboard unavailable','クリップボードを読めません')));else if(a==='ren')renameMenu();else if(a==='wfs'){S.wfs=((S.wfs|0)+1)%3;sv('ml_s',S);wait()}
+  else if(a==='wcopy')copyOrder();else if(a==='bkx')exportBackup();else if(a==='bki')$('#bkf').click();else if(a==='bkc')navigator.clipboard.readText().then(importBackup,()=>toast(W('無法讀取剪貼簿','Clipboard unavailable','クリップボードを読めません')));else if(a==='ren')renameMenu();else if(a==='ledit')editLine(b.dataset.k);else if(a==='wfs'){S.wfs=((S.wfs|0)+1)%3;sv('ml_s',S);wait()}
   else if(a==='hist'){const h=H.find(h=>String(h.id)===b.dataset.id);if(h)openMenu(h.menu,h.id)}
   else if(a==='gem')openGemini();
   else if(a==='imp')openImp('new');
@@ -852,7 +875,7 @@ $d.addEventListener('click',e=>{const nb=e.target.closest('nav button');if(nb)re
   else if(a==='opt'){e.stopPropagation();openOpt(n)}
   else if(a==='copt')hide('#opt');
   else if(a==='opick')toggleOptPick(+b.dataset.g,+b.dataset.o);
-  else if(a==='onote'){const qi=+b.dataset.q;OPT.notes.has(qi)?OPT.notes.delete(qi):OPT.notes.add(qi);const sc=$('#opt').scrollTop;renderOpt();$('#opt').scrollTop=sc}
+  else if(a==='onote'){const qi=+b.dataset.q;OPT.notes.has(qi)?OPT.notes.delete(qi):OPT.notes.add(qi);updateOpt()}
   else if(a==='optok')submitOpt();
   else if(a==='ord'){wedit=false;wait()}
   else if(a==='cw')hide('#wait');
