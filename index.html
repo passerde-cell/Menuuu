@@ -283,6 +283,26 @@ const packCart=c=>({cur:c.cur,phrase:c.phrase,avoid:[...c.avoid],lines:c.lines.m
 function saveCart(){if(C.mid){if(C.lines.length)CARTS[C.mid]=packCart(C);else delete CARTS[C.mid]}sv('ml_cart',CARTS)}
 function toastUndo(m){const e=$('#toast');e.innerHTML=esc(m)+'<u data-a="undo">'+W('復原','Undo','元に戻す')+'</u>';show('#toast');clearTimeout(tt);tt=setTimeout(()=>{hide('#toast');UNDO=null},5000)}
 function applyTheme(){const r=$d.documentElement;if(S.theme&&S.theme!=='auto')r.dataset.theme=S.theme;else delete r.dataset.theme}
+function copyTxt(txt,msg){(navigator.clipboard?.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(msg),()=>{const ta=$d.createElement('textarea');ta.value=txt;$d.body.append(ta);ta.select();try{$d.execCommand('copy');toast(msg)}catch{}ta.remove()})}
+async function exportBackup(){const {key,proxy,...ss}=S;const txt=JSON.stringify({app:'menuuu',v:2,exportedAt:new Date().toISOString(),settings:ss,history:H},null,1);
+  try{const f=new File([txt],'menuuu-backup-'+new Date().toISOString().slice(0,10)+'.json',{type:'application/json'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+  copyTxt(txt,W('已複製備份內容，請貼到備忘錄保存','Backup copied — paste it into Notes','バックアップをコピーしました'))}
+function importBackup(text){
+  try{const d=JSON.parse(String(text).trim());if(d.app!=='menuuu'||!Array.isArray(d.history))throw 0;
+    const have=new Set(H.map(h=>String(h.id)));let n=0;
+    d.history.forEach((e,ix)=>{try{const id=Number(e.id)||Date.now()+ix;if(have.has(String(id)))return;const menu=normalizeMenu(e.menu,'');if(!menu.items.length)return;H.push({id,thumb:okTh(e.thumb)?e.thumb:'',menu});have.add(String(id));n++}catch{}});
+    H.sort((a,b)=>b.id-a.id);H=H.slice(0,30);sv('ml_history',H);
+    const st=d.settings||{};
+    if(d.settings&&confirm(W('同時還原設定（外觀、語言、忌口）？','Restore settings too?','設定も復元しますか？'))){
+      ['tgt','cur','theme','wth'].forEach(k=>{if(typeof st[k]==='string'&&st[k].length<16)S[k]=st[k]});
+      if(['zh','en','ja'].includes(st.ui))S.ui=st.ui;S.wnt=!!st.wnt;
+      if(Array.isArray(st.avoid))S.avoid=st.avoid.filter(k=>k in AV_KW);
+      if(typeof st.gemUrl==='string'&&/^(googlegemini|shortcuts|https?):/i.test(st.gemUrl))S.gemUrl=st.gemUrl.slice(0,300);
+      sv('ml_s',S);applyTheme();all()}
+    home();histv();toast(W(`已匯入 ${n} 筆`,`Imported ${n}`,`${n} 件を読み込みました`))
+  }catch{toast(W('備份檔格式不正確','Invalid backup file','バックアップ形式が正しくありません'))}}
+function renameMenu(){const v=prompt(W('餐廳名稱','Restaurant name','店名'),M.restaurantName||'');if(v===null)return;M.restaurantName=v.trim().slice(0,80);const h=H.find(x=>x.id===MID);if(h)h.menu=M;sv('ml_history',H);$('#menu .tt b').innerHTML=esc(M.restaurantName||M.cuisine||'')+' <span style="opacity:.5;font-weight:400">✎</span>';home()}
+$d.addEventListener('change',e=>{if(e.target.id==='bkf'){const f=e.target.files[0];if(f)f.text().then(importBackup);e.target.value=''}});
 function resumeCard(){const id=Object.keys(CARTS).find(k=>CARTS[k].lines?.length&&H.some(h=>String(h.id)===k));if(!id)return '';const h=H.find(h=>String(h.id)===id),n=CARTS[id].lines.reduce((s,l)=>s+l.qty,0);
   return `<div class="card resume"><div data-a="resume" data-id="${id}" style="cursor:pointer"><small>${W('進行中的點餐','Order in progress','注文途中')}</small><br><b>${esc(h.menu.restaurantName||h.menu.cuisine||'—')}</b> · ${n} ${W('項','items','点')}</div><button class="btn sm" data-a="dropcart" data-id="${id}">${W('捨棄','Discard','破棄')}</button></div>`}
 function copyOrder(){ensureCart();const L=C.lines.map(x=>{const o=(x.opts||[]).map(o=>o.originalName).join(', '),n=[...(x.notes||[]).map(n=>n.original),x.customNote].filter(Boolean).join(' · ');return `${x.qty}× ${x.i.originalName}${o?' → '+o:''}${n?' ※ '+n:''}`});
@@ -544,6 +564,9 @@ function applyImport(raw){
         hide('#imp');openMenu(M,MID);home();toast(t('addedMsg').replace('{n}',fresh.length));
       }else{hide('#imp');toast(t('dupMsg'))}
     }else{
+      const sg=x=>[x.restaurantName,x.items.length,x.items[0]?.originalName,x.items[0]?.priceOriginal,x.items.at(-1)?.originalName].join('|');
+      const dp=H.find(h=>sg(h.menu)===sg(m));
+      if(dp&&!confirm(W(`這份菜單看起來和歷史紀錄中的「${dp.menu.restaurantName||dp.menu.cuisine||'—'}」相同，仍要新增一份嗎？`,'This looks identical to a menu already in history. Add it again?','履歴にほぼ同じメニューがあります。もう一度追加しますか？')))return;
       const id=Date.now();H.unshift({id,thumb:'',menu:m});H=H.slice(0,30);sv('ml_history',H);
       hide('#imp');openMenu(m,id);home();
     }
@@ -669,7 +692,7 @@ const cnt=()=>C.mid===MID?C.lines.reduce((s,l)=>s+l.qty,0):0;
 function openMenu(m,id){
   M=m;MID=id;cat='';q='';rate=null;ensureCart();
   const subParts=[m.restaurantName?m.cuisine||'':'',m.taxNote||''].filter(Boolean).join(' · ');
-  $('#menu').innerHTML=`<div class="bar"><button data-a="cm">‹</button><div class="tt"><b>${esc(m.restaurantName||m.cuisine||'')}</b><small>${esc(subParts)}</small></div><button data-a="ord" id="ob"></button></div>
+  $('#menu').innerHTML=`<div class="bar"><button data-a="cm">‹</button><div class="tt" data-a="ren"><b>${esc(m.restaurantName||m.cuisine||'')} <span style="opacity:.5;font-weight:400">✎</span></b><small>${esc(subParts)}</small></div><button data-a="ord" id="ob"></button></div>
 <div class="pd">
   <div class="srow"><input id="q" type="search" placeholder="${esc(t('search'))}"><button class="btn sm" data-a="app" style="white-space:nowrap">${t('addPages')}</button></div>
   <div id="tabs" class="tabs"></div><div id="ml"></div><p class="sub">${t('disc')}</p>
@@ -784,6 +807,9 @@ function setv(){let dn;try{dn=new Intl.DisplayNames([S.ui==='zh'?'zh-TW':S.ui],{
   $('#t-set').innerHTML=`<h2>${t('set')}</h2>
 <label class="f">${t('uiL')}</label><select id="sui">${[['en','English'],['zh','繁體中文'],['ja','日本語']].map(([k,n])=>`<option value="${k}" ${k===S.ui?'selected':''}>${n}</option>`).join('')}</select>
 <label class="f">${W('外觀','Appearance','外観')}</label><select id="sth">${[['auto',W('跟隨系統','System','システム')],['light',W('淺色','Light','ライト')],['dark',W('深色','Dark','ダーク')]].map(([k,n])=>`<option value="${k}" ${k===(S.theme||'auto')?'selected':''}>${n}</option>`).join('')}</select>
+<label class="f">${W('備份','Backup','バックアップ')}</label>
+<div class="wtool"><button class="btn sm" data-a="bkx">${W('匯出','Export','書き出し')}</button><button class="btn sm" data-a="bki">${W('選擇檔案匯入','Import file','ファイルから')}</button><button class="btn sm" data-a="bkc">${W('貼上匯入','Paste import','貼り付け')}</button></div>
+<small style="color:var(--sub)">${W('備份不含 API Key 與 Proxy','Backup excludes API key & proxy','APIキーとプロキシは含まれません')}</small><input type="file" id="bkf" accept="application/json,.json" hidden>
 <label class="f">${t('cur')}</label><select id="scur">${cs.map(c=>`<option value="${c}" ${c===S.cur?'selected':''}>${c}${dn?' · '+esc(dn.of(c)||''):''}</option>`).join('')}</select>
 <label class="f">${t('gemUrl')}</label><input id="sgem" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="googlegemini://" value="${esc(S.gemUrl)}"><small style="display:block;margin-top:4px;line-height:1.45">${esc(t('gemUrlHint'))}</small>
 <label class="f">${t('myAvoid')}</label><div class="card">${AVK.map(k=>`<label class="ao">${esc(avNoLbl(k))}<input type="checkbox" data-av="${k}" ${S.avoid.includes(k)?'checked':''}></label>`).join('')}</div>
@@ -807,7 +833,7 @@ $d.addEventListener('click',e=>{const nb=e.target.closest('nav button');if(nb)re
   else if(a==='wedit'){wedit=!wedit;wait()}
   else if(a==='wth'){S.wth=S.wth==='ink'?'paper':'ink';sv('ml_s',S);wait()}
   else if(a==='wnt'){S.wnt=!S.wnt;sv('ml_s',S);wait()}
-  else if(a==='wcopy')copyOrder()
+  else if(a==='wcopy')copyOrder();else if(a==='bkx')exportBackup();else if(a==='bki')$('#bkf').click();else if(a==='bkc')navigator.clipboard.readText().then(importBackup,()=>toast(W('無法讀取剪貼簿','Clipboard unavailable','クリップボードを読めません')));else if(a==='ren')renameMenu()
   else if(a==='hist'){const h=H.find(h=>String(h.id)===b.dataset.id);if(h)openMenu(h.menu,h.id)}
   else if(a==='gem')openGemini();
   else if(a==='imp')openImp('new');
